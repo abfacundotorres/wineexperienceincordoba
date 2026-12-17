@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wine Experience in Córdoba — Private Cellar Tastings</title>
     <meta name="description" content="An intimate wine tasting experience in a private cellar near Colonia Caroya, Córdoba. Guided by a local host. Paired with regional delicatessen.">
+    <link rel="preload" as="image" href="frames/m/f001.webp" media="(max-width: 760px)">
+    <link rel="preload" as="image" href="frames/f001.webp" media="(min-width: 761px)">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
     <style>
 
 /* ══════════════════════════════════════════════════
@@ -941,7 +943,85 @@ footer p {
     .brand { font-size: 0.44rem; letter-spacing: 1px; }
 }
 
-    </style>
+    
+#hdr:not(.on) .brand { color: var(--burgundy); }
+#hdr:not(.on) nav a { color: var(--ink-muted); }
+#hdr:not(.on) .nav-toggle span { background: var(--burgundy); }
+
+/* ══════════════════════════════════════════════════
+   INTRO — scroll-scrubbed wine glass video + menu
+══════════════════════════════════════════════════ */
+.intro { position: relative; height: 560vh; background: #b9b0a5; }
+.intro-stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #d9d0c5 0%, #c8bfb4 55%, #aaa196 100%); color: var(--burgundy);
+}
+#glass-canvas {
+    position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 9 / 16; display: block;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent 100%);
+}
+.intro-copy { position: absolute; left: 6vw; top: 50%; width: 26vw; pointer-events: none; }
+.intro-line {
+    position: absolute; left: 0; top: 0; width: 100%; transform: translateY(calc(-50% + 18px)); opacity: 0;
+    transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+}
+.intro-line.on { opacity: 1; transform: translateY(-50%); }
+.intro-line .eyebrow {
+    font-family: var(--sans); font-size: .68rem; letter-spacing: .38em; text-transform: uppercase;
+    color: var(--ink-muted); margin-bottom: 14px;
+}
+.intro-line h2 {
+    font-family: var(--display); font-weight: 400; letter-spacing: 3px;
+    font-size: clamp(1.4rem, 2.6vw, 2.6rem); line-height: 1.2;
+}
+.intro-hint {
+    position: absolute; bottom: 4vh; left: 0; right: 0; text-align: center;
+    font-size: .62rem; letter-spacing: .4em; text-transform: uppercase; color: var(--ink-muted);
+    transition: opacity .5s;
+}
+.intro-menu {
+    position: absolute; top: 50%; right: 8vw; transform: translate(30px, -50%);
+    display: flex; flex-direction: column; gap: 6px; opacity: 0; pointer-events: none;
+    transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+}
+.intro-menu.on { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.intro-menu a {
+    font-family: var(--display); font-size: clamp(1.4rem, 3vw, 2.4rem); letter-spacing: 3px;
+    color: var(--burgundy); padding: 10px 0; border-bottom: 1px solid rgba(74,16,32,.25);
+    display: flex; align-items: baseline; gap: 18px; transition: color .3s, padding-left .4s var(--ease-out);
+}
+.intro-menu a small { font-family: var(--sans); font-size: .6rem; letter-spacing: .3em; color: var(--ink-muted); }
+.intro-menu a:hover { color: #b3122b; padding-left: 12px; }
+#hdr:not(.on) .brand { color: var(--burgundy); }
+#hdr:not(.on) nav a { color: var(--ink-muted); }
+#hdr:not(.on) .nav-toggle span { background: var(--burgundy); }
+@media (max-width: 760px) {
+    .intro { height: 420vh; }
+    .intro-menu a { min-height: 48px; align-items: center; font-size: clamp(1.25rem, 6vw, 1.7rem); }
+    .intro-menu { padding-bottom: env(safe-area-inset-bottom); }
+    .intro-copy { bottom: calc(7vh + env(safe-area-inset-bottom)); }
+    .intro-hint { bottom: auto; top: 92px; }
+    .intro-stage::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; pointer-events: none;
+        background: linear-gradient(to top, rgba(232,226,218,.92) 0%, rgba(232,226,218,.55) 55%, rgba(232,226,218,0) 100%);
+    }
+    .intro-copy, .intro-menu { z-index: 2; }
+    #glass-canvas { left: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; -webkit-mask-image: none; mask-image: none; }
+    .intro-copy { left: 0; right: 0; width: auto; top: auto; text-align: center; padding: 0 24px; }
+    .intro-line { top: auto; bottom: 0; transform: translateY(18px); }
+    .intro-line.on { transform: none; }
+    .intro-line h2 { color: var(--burgundy-dk); text-shadow: 0 0 18px rgba(240,234,226,.8); }
+    .intro-menu { right: 0; left: 0; top: auto; bottom: 7vh; padding-left: 28px; padding-right: 28px; transform: translateY(30px); }
+    .intro-menu.on { transform: none; }
+}
+.no-js-seq .intro { height: auto; }
+.no-js-seq .intro-stage { position: relative; height: auto; min-height: 100svh; padding: 140px 0 60px; }
+.no-js-seq #glass-canvas, .no-js-seq .intro-copy, .no-js-seq .intro-hint { display: none; }
+.no-js-seq .intro-menu { position: relative; top: auto; right: auto; transform: none; opacity: 1; pointer-events: auto; padding: 0 8vw; }
+@media (prefers-reduced-motion: reduce) { .intro-line, .intro-menu { transition: none; } }
+</style>
 </head>
 <body>
 
@@ -967,10 +1047,40 @@ footer p {
     <a href="#reserve"      onclick="closeNav()">Inquire</a>
 </div>
 
+<!-- ════════ INTRO (rotating glass + menu) ════════ -->
+<section class="intro" id="intro">
+    <div class="intro-stage">
+        <canvas id="glass-canvas" aria-hidden="true"></canvas>
+        <div class="intro-hint" id="intro-hint">Scroll</div>
+        <div class="intro-copy">
+            <div class="intro-line on" data-from="0" data-to="0.22">
+                <div class="eyebrow">Colonia Caroya · Córdoba · Argentina</div>
+                <h2>Wine Experience</h2>
+            </div>
+            <div class="intro-line" data-from="0.22" data-to="0.5">
+                <div class="eyebrow">The Cellar</div>
+                <h2>Stone walls. Oak barrels.</h2>
+            </div>
+            <div class="intro-line" data-from="0.5" data-to="0.78">
+                <div class="eyebrow">The Table</div>
+                <h2>Wine, made by hand.</h2>
+            </div>
+        </div>
+        <nav class="intro-menu" id="intro-menu">
+            <a href="#hero"><small>01</small>The Experience</a>
+            <a href="#host"><small>02</small>The Host</a>
+            <a href="#cellar"><small>03</small>The Cellar</a>
+            <a href="#delicatessen"><small>04</small>Delicatessen</a>
+            <a href="#reserve"><small>05</small>Inquire</a>
+        </nav>
+    </div>
+</section>
+
 <!-- ════════ HERO ════════ -->
-<section class="hero">
+<section class="hero" id="hero">
     <img class="hero-img"
-         src="https://i.imgur.com/UaFs5Bj.jpeg"
+         src="img/hero-906.webp"
+         srcset="img/hero-640.webp 640w, img/hero-906.webp 906w" sizes="100vw" width="906" height="656"
          alt="Wine Experience in Córdoba — Private Cellar Tastings"
          loading="eager" fetchpriority="high">
     <div class="hero-overlay"></div>
@@ -1005,7 +1115,8 @@ footer p {
 <section id="host">
     <div class="host-wrap">
         <div class="host-visual r">
-            <img src="https://i.imgur.com/dzHoHj8.jpeg"
+            <img src="img/host-900.webp"
+                 srcset="img/host-640.webp 640w, img/host-900.webp 900w" sizes="(max-width: 900px) 100vw, 45vw" width="900" height="1600" decoding="async"
                  alt="Ignacio — your host"
                  loading="lazy">
             <div class="cap"><div class="cap-text">Ignacio, your host in Colonia Caroya</div></div>
@@ -1036,7 +1147,8 @@ footer p {
         <div class="container">
             <div class="cellar-single r">
                 <div class="cellar-img">
-                    <img src="https://i.imgur.com/01vWrBS.jpeg"
+                    <img src="img/cellar-1200.webp"
+                         srcset="img/cellar-640.webp 640w, img/cellar-1200.webp 1200w" sizes="(max-width: 1200px) 100vw, 1200px" width="1200" height="799" decoding="async"
                          alt="Oak barrels ageing in the cellar" loading="lazy">
                     <div class="cap"><div class="cap-text">Barrels ageing in silence — Colonia Caroya</div></div>
                 </div>
@@ -1058,15 +1170,18 @@ footer p {
             </div>
             <div class="deli-images">
                 <div class="deli-img deli-img--large r">
-                    <img src="https://i.imgur.com/AD0dMXR.jpeg"
+                    <img src="img/deli-large-1200.webp"
+                         srcset="img/deli-large-640.webp 640w, img/deli-large-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" width="1200" height="1200" decoding="async"
                          alt="Regional delicatessen spread" loading="lazy">
                 </div>
                 <div class="deli-img deli-img--sm r d1">
-                    <img src="https://i.imgur.com/CRsEwq8.jpeg"
+                    <img src="img/deli-a-1200.webp"
+                         srcset="img/deli-a-640.webp 640w, img/deli-a-1200.webp 1200w" sizes="(max-width: 900px) 50vw, 25vw" width="1200" height="1202" decoding="async"
                          alt="Artisan food pairing" loading="lazy">
                 </div>
                 <div class="deli-img deli-img--sm r d2">
-                    <img src="https://i.imgur.com/es4jO3v.jpeg"
+                    <img src="img/deli-b-1200.webp"
+                         srcset="img/deli-b-640.webp 640w, img/deli-b-1200.webp 1200w" sizes="(max-width: 900px) 50vw, 25vw" width="1200" height="1200" decoding="async"
                          alt="Local produce" loading="lazy">
                 </div>
             </div>
@@ -1159,6 +1274,98 @@ footer p {
     </div>
 </footer>
 
+<script>
+/* Scroll-scrubbed image sequence (wine glass splash) */
+(function () {
+    /* Phones get a lighter set (72 frames @ 432px) to keep decoded-image memory low; desktop gets 144 @ 576px */
+    const conn  = navigator.connection || {};
+    const LIGHT = innerWidth < 760 || conn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+    const FRAMES = LIGHT ? 72 : 144;
+    const PATH = n => 'frames/' + (LIGHT ? 'm/' : '') + 'f' + String(n).padStart(3, '0') + '.webp';
+    const stage  = document.querySelector('.intro');
+    const canvas = document.getElementById('glass-canvas');
+    const menu   = document.getElementById('intro-menu');
+    const hint   = document.getElementById('intro-hint');
+    const lines  = [...document.querySelectorAll('.intro-line')];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('no-js-seq'); return; }
+
+    const ctx = canvas.getContext('2d');
+    const imgs = new Array(FRAMES);
+    let narrow = false, lastDrawn = -1;
+
+    function cover(c, cx, img) {
+        const k = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+        const w = img.naturalWidth * k, h = img.naturalHeight * k;
+        cx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    }
+    function resize() {
+        narrow = innerWidth < 760;
+        const dpr = narrow ? 1.5 : Math.min(devicePixelRatio || 1, 2);
+        const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+        if (w === canvas.width && h === canvas.height) return;     // ignore mobile address-bar jitter
+        canvas.width = w; canvas.height = h; lastDrawn = -1;
+    }
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); }); resize();
+
+    function draw(i) {
+        let img = imgs[i];
+        if (!(img && img.complete && img.naturalWidth)) {            // fall back to nearest loaded frame
+            for (let d = 1; d < FRAMES; d++) {
+                const c = imgs[i - d] || imgs[i + d];
+                if (c && c.complete && c.naturalWidth) { img = c; break; }
+            }
+        }
+        if (!img) return;
+        cover(canvas, ctx, img);
+        lastDrawn = i;
+    }
+
+    /* Load first frame immediately, the rest in the background */
+    /* Coarse-to-fine order (0, every 8th, 4th, 2nd, rest) so scrubbing works before everything has loaded */
+    const order = [], seen = new Set();
+    [FRAMES, 8, 4, 2, 1].forEach(step => {
+        for (let i = 0; i < FRAMES; i += (step === FRAMES ? FRAMES : step)) if (!seen.has(i)) { seen.add(i); order.push(i); }
+    });
+    order.forEach(i => {
+        const im = new Image(); im.decoding = 'async'; im.src = PATH(i + 1);
+        if (i === 0) im.onload = () => draw(0);
+        else im.onload = () => { if (Math.abs(i - lastDrawn) < 4) lastDrawn = -1; };   // refresh if a nearby frame just arrived
+        imgs[i] = im;
+    });
+
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const ease  = t => t * t * (3 - 2 * t);
+    let target = 0, current = 0, visible = true;
+    function readScroll() {
+        const r = stage.getBoundingClientRect();
+        target = clamp(-r.top / (r.height - innerHeight), 0, 1);
+    }
+    addEventListener('scroll', readScroll, { passive: true }); readScroll();
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { rootMargin: '100px' }).observe(stage);
+
+    function frame() {
+        requestAnimationFrame(frame);
+        if (!visible) return;
+        const settled = Math.abs(target - current) < 0.0004;
+        if (settled && current === target && lastDrawn !== -1) return;   // nothing to do while idle
+        current = settled ? target : current + (target - current) * 0.14;
+        const p = current;
+
+        // the video plays across 0 → 0.8 of the scroll, then holds on the last frame while the menu appears
+        const idx = Math.round(clamp(p / 0.8, 0, 1) * (FRAMES - 1));
+        if (idx !== lastDrawn) draw(idx);
+
+        const menuT = ease(clamp((p - 0.8) / 0.15, 0, 1));
+        if (narrow) { canvas.style.transform = 'none'; canvas.style.opacity = 1 - 0.55 * menuT; }
+        else { canvas.style.transform = 'translateX(calc(-50% - ' + (18 * menuT) + 'vw))'; canvas.style.opacity = 1; }
+
+        menu.classList.toggle('on', p > 0.8);
+        hint.style.opacity = p < 0.03 ? 1 : 0;
+        lines.forEach(l => l.classList.toggle('on', p >= +l.dataset.from && p < +l.dataset.to));
+    }
+    frame();
+})();
+</script>
 <script>
 (function () {
 
