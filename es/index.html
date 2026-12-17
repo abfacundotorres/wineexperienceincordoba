@@ -1504,8 +1504,8 @@ a.slide:hover .st { color: #b3122b; }
             const e = Math.abs(off);
             // entering (from below): fully solid after only ~65% of the way in, i.e. before it reaches the glass;
             // leaving (upwards): holds, then fades out quickly
-            const op = off < 0 ? ease(clamp((1 - e) / 0.65, 0, 1))
-                               : 1 - ease(clamp((e - 0.55) / 0.45, 0, 1));
+            // same fade on both sides: solid for |off| < 0.3, gone by 0.65. Neighbours are 1.38 apart, so two titles are never visible together
+            const op = 1 - ease(clamp((e - 0.3) / 0.35, 0, 1));
             // dwell: barely moves around its centre point, then speeds up as it leaves
             const pos = Math.sign(off) * (e < 0.3 ? e * 0.35 : 0.105 + (e - 0.3) * 0.895 / 0.7);
             el.style.opacity = op.toFixed(3);
