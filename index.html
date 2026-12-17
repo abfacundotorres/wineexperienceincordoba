@@ -7,6 +7,7 @@
     <meta name="description" content="Private wine tasting inside a working cellar in Colonia Caroya, Córdoba. Small groups, a local host and regional delicatessen. Request your experience.">
     <link rel="canonical" href="https://wineexperienceincordoba.com.ar/">
     <link rel="alternate" hreflang="en" href="https://wineexperienceincordoba.com.ar/">
+    <link rel="alternate" hreflang="es" href="https://wineexperienceincordoba.com.ar/es/">
     <link rel="alternate" hreflang="x-default" href="https://wineexperienceincordoba.com.ar/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="author" content="Wine Experience in Córdoba">
@@ -17,6 +18,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Wine Experience in Córdoba">
     <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="es_AR">
     <meta property="og:url" content="https://wineexperienceincordoba.com.ar/">
     <meta property="og:title" content="Wine Experience in Córdoba — Private Cellar Tasting">
     <meta property="og:description" content="A private wine tasting inside a working cellar in Colonia Caroya, paired with regional delicatessen. Small groups, guided by a local host.">
@@ -276,6 +278,8 @@ nav a:hover { color: var(--white); }
 nav a:hover::after { width: 100%; }
 #hdr.on nav a { color: var(--ink-muted); }
 #hdr.on nav a:hover { color: var(--burgundy); }
+.lang-switch { border: 1px solid currentColor; padding: 4px 9px 3px !important; margin-left: 6px; letter-spacing: 2px !important; }
+.lang-switch::after { display: none; }
 
 /* Mobile hamburger */
 .nav-toggle {
@@ -1156,6 +1160,7 @@ a.slide:hover .st { color: #b3122b; }
         <a href="#cellar">The Cellar</a>
         <a href="#delicatessen">Delicatessen</a>
         <a href="#reserve">Inquire</a>
+        <a href="/es/" class="lang-switch" hreflang="es" lang="es" aria-label="Ver en español">ES</a>
     </nav>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menu">
         <span></span><span></span><span></span>
@@ -1168,6 +1173,7 @@ a.slide:hover .st { color: #b3122b; }
     <a href="#cellar"       onclick="closeNav()">The Cellar</a>
     <a href="#delicatessen" onclick="closeNav()">Delicatessen</a>
     <a href="#reserve"      onclick="closeNav()">Inquire</a>
+    <a href="/es/" hreflang="es" lang="es">Español</a>
 </div>
 
 <!-- ════════ INTRO (rotating glass + menu) ════════ -->
@@ -1484,7 +1490,10 @@ a.slide:hover .st { color: #b3122b; }
             if (i === 0) off = Math.max(off, 0);          // first one starts already in place
             if (i === last) off = Math.min(off, 0);       // last one stays once it arrives
             const e = Math.abs(off);
-            const op = 1 - ease(clamp((e - 0.25) / 0.55, 0, 1));
+            // entering (from below): fully solid after only ~65% of the way in, i.e. before it reaches the glass;
+            // leaving (upwards): holds, then fades out quickly
+            const op = off < 0 ? ease(clamp((1 - e) / 0.65, 0, 1))
+                               : 1 - ease(clamp((e - 0.25) / 0.55, 0, 1));
             el.style.opacity = op.toFixed(3);
             const shift = (narrow && i === 0) ? 8 : 0;                    // opening title a bit lower on phones
             el.style.transform = 'translateY(calc(-50% + ' + (shift - off * DIST).toFixed(2) + 'vh))';
