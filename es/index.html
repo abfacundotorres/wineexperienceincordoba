@@ -52,7 +52,7 @@
     <link rel="preload" as="image" href="/frames/f001.webp" media="(min-width: 761px)">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,500&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1105,13 +1105,13 @@ footer p {
     color: var(--ink); font-weight: 400; margin-bottom: 14px;
 }
 .slide h1, .slide .st {
-    font-family: var(--display); font-weight: 400; letter-spacing: 3px; line-height: 1.15;
+    font-family: var(--display); font-weight: 600; letter-spacing: 3px; line-height: 1.15;
     font-size: clamp(1.6rem, 3.2vw, 3.2rem); transition: color .3s;
 }
 .slide .st { display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .slide em {
-    display: block; margin-top: 14px; font-family: var(--serif); font-style: italic; font-weight: 400;
+    display: block; margin-top: 14px; font-family: var(--serif); font-style: italic; font-weight: 500;
     font-size: clamp(1rem, 1.3vw, 1.25rem); color: var(--ink);
 }
 a.slide .go {
@@ -1495,7 +1495,7 @@ a.slide:hover .st { color: #b3122b; }
         if (idx !== lastDrawn) draw(idx);
 
         // Each title travels up with the scroll: enters from below, holds around its centre point, leaves through the top
-        const W = 0.115, DIST = narrow ? 17 : 26, last = slides.length - 1;
+        const W = 0.13, DIST = narrow ? 17 : 26, last = slides.length - 1;
         slides.forEach((el, i) => {
             const c = +el.dataset.c;
             let off = (p - c) / W;
@@ -1505,10 +1505,12 @@ a.slide:hover .st { color: #b3122b; }
             // entering (from below): fully solid after only ~65% of the way in, i.e. before it reaches the glass;
             // leaving (upwards): holds, then fades out quickly
             const op = off < 0 ? ease(clamp((1 - e) / 0.65, 0, 1))
-                               : 1 - ease(clamp((e - 0.25) / 0.55, 0, 1));
+                               : 1 - ease(clamp((e - 0.55) / 0.45, 0, 1));
+            // dwell: barely moves around its centre point, then speeds up as it leaves
+            const pos = Math.sign(off) * (e < 0.3 ? e * 0.35 : 0.105 + (e - 0.3) * 0.895 / 0.7);
             el.style.opacity = op.toFixed(3);
             const shift = (narrow && i === 0) ? 8 : 0;                    // opening title a bit lower on phones
-            el.style.transform = 'translateY(calc(-50% + ' + (shift - off * DIST).toFixed(2) + 'vh))';
+            el.style.transform = 'translateY(calc(-50% + ' + (shift - pos * DIST).toFixed(2) + 'vh))';
             el.style.pointerEvents = op > 0.6 && el.tagName === 'A' ? 'auto' : 'none';
         });
         cta.style.opacity = (ease(clamp((p - 0.08) / 0.05, 0, 1)) * (narrow ? 1 - ease(clamp((p - 0.88) / 0.04, 0, 1)) : 1)).toFixed(3);          // "Select what you want to know" once titles start
