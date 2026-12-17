@@ -941,7 +941,65 @@ footer p {
     .brand { font-size: 0.44rem; letter-spacing: 1px; }
 }
 
-    </style>
+    
+/* ══════════════════════════════════════════════════
+   INTRO — scroll-driven rotating glass + menu
+══════════════════════════════════════════════════ */
+.intro { position: relative; height: 520vh; background: var(--burgundy-dk); }
+.intro-stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 45%, #5a1628 0%, var(--burgundy) 40%, var(--burgundy-dk) 100%);
+    color: var(--cream);
+}
+#glass-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-copy {
+    position: absolute; left: 0; right: 0; bottom: 6vh; text-align: center; padding: 0 24px;
+    pointer-events: none;
+}
+.intro-line {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px;
+    opacity: 0; transform: translateY(18px);
+    transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+}
+.intro-line.on { opacity: 1; transform: none; }
+.intro-line .eyebrow {
+    font-family: var(--sans); font-size: .68rem; letter-spacing: .38em; text-transform: uppercase;
+    color: var(--gold-lt); margin-bottom: 14px;
+}
+.intro-line h2 {
+    font-family: var(--display); font-weight: 400; letter-spacing: 3px;
+    font-size: clamp(1.6rem, 4.6vw, 3.2rem); line-height: 1.2;
+}
+.intro-hint {
+    position: absolute; top: 90px; left: 0; right: 0; text-align: center;
+    font-size: .62rem; letter-spacing: .4em; text-transform: uppercase; color: var(--gold-lt);
+    transition: opacity .5s;
+}
+.intro-menu {
+    position: absolute; top: 50%; right: 8vw; transform: translate(30px, -50%);
+    display: flex; flex-direction: column; gap: 6px; opacity: 0; pointer-events: none;
+    transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+}
+.intro-menu.on { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.intro-menu a {
+    font-family: var(--display); font-size: clamp(1.4rem, 3vw, 2.4rem); letter-spacing: 3px;
+    color: var(--cream); padding: 10px 0; border-bottom: 1px solid rgba(212,176,122,.25);
+    display: flex; align-items: baseline; gap: 18px; transition: color .3s, padding-left .4s var(--ease-out);
+}
+.intro-menu a small { font-family: var(--sans); font-size: .6rem; letter-spacing: .3em; color: var(--gold-lt); }
+.intro-menu a:hover { color: var(--gold-lt); padding-left: 12px; }
+@media (max-width: 760px) {
+    .intro-menu { right: 0; left: 0; top: auto; bottom: 7vh; padding: 0 28px; transform: translateY(30px); }
+    .intro-menu.on { transform: none; }
+    .intro-copy { bottom: 6vh; }
+}
+.no-webgl .intro { height: auto; }
+.no-webgl .intro-stage { position: relative; height: auto; min-height: 100svh; padding: 140px 0 60px; }
+.no-webgl #glass-canvas, .no-webgl .intro-copy, .no-webgl .intro-hint { display: none; }
+.no-webgl .intro-menu { position: relative; top: auto; right: auto; transform: none; opacity: 1; pointer-events: auto; padding: 0 8vw; }
+@media (prefers-reduced-motion: reduce) { .intro-line, .intro-menu { transition: none; } }
+
+</style>
 </head>
 <body>
 
@@ -967,8 +1025,37 @@ footer p {
     <a href="#reserve"      onclick="closeNav()">Inquire</a>
 </div>
 
+<!-- ════════ INTRO (rotating glass + menu) ════════ -->
+<section class="intro" id="intro">
+    <div class="intro-stage">
+        <canvas id="glass-canvas" aria-hidden="true"></canvas>
+        <div class="intro-hint" id="intro-hint">Scroll</div>
+        <div class="intro-copy">
+            <div class="intro-line on" data-from="0" data-to="0.3">
+                <div class="eyebrow">Colonia Caroya · Córdoba · Argentina</div>
+                <h2>Wine Experience</h2>
+            </div>
+            <div class="intro-line" data-from="0.3" data-to="0.58">
+                <div class="eyebrow">The Cellar</div>
+                <h2>Stone walls. Oak barrels.</h2>
+            </div>
+            <div class="intro-line" data-from="0.58" data-to="0.76">
+                <div class="eyebrow">The Table</div>
+                <h2>Wine, made by hand.</h2>
+            </div>
+        </div>
+        <nav class="intro-menu" id="intro-menu">
+            <a href="#hero"><small>01</small>The Experience</a>
+            <a href="#host"><small>02</small>The Host</a>
+            <a href="#cellar"><small>03</small>The Cellar</a>
+            <a href="#delicatessen"><small>04</small>Delicatessen</a>
+            <a href="#reserve"><small>05</small>Inquire</a>
+        </nav>
+    </div>
+</section>
+
 <!-- ════════ HERO ════════ -->
-<section class="hero">
+<section class="hero" id="hero">
     <img class="hero-img"
          src="https://i.imgur.com/UaFs5Bj.jpeg"
          alt="Wine Experience in Córdoba — Private Cellar Tastings"
@@ -1159,6 +1246,160 @@ footer p {
     </div>
 </footer>
 
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+
+(function () {
+    const stage  = document.querySelector('.intro');
+    const canvas = document.getElementById('glass-canvas');
+    const menu   = document.getElementById('intro-menu');
+    const hint   = document.getElementById('intro-hint');
+    const lines  = [...document.querySelectorAll('.intro-line')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) { document.body.classList.add('no-webgl'); return; }
+    if (reduce) { document.body.classList.add('no-webgl'); return; }
+
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    camera.position.set(0, 2.6, 15.5);
+    camera.lookAt(0, 2.3, 0);
+
+    /* Studio-like environment for reflections */
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x120508);
+    const panel = (w, h, x, y, z, ry, c) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+        m.position.set(x, y, z); m.rotation.y = ry; envScene.add(m);
+    };
+    panel(6, 14, -9, 3, 2, Math.PI / 2, 0xffffff);
+    panel(3, 14, 9, 3, 0, -Math.PI / 2, 0xffd9a8);
+    panel(14, 3, 0, 10, 0, 0, 0xffffff);
+    panel(10, 4, 0, 2, -9, 0, 0x6b1e30);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+    const key = new THREE.DirectionalLight(0xffe2bd, 2.2); key.position.set(-5, 8, 6); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xff9db0, 1.6); rim.position.set(6, 3, -5); scene.add(rim);
+
+    /* Glass geometry (lathe) */
+    const P = (r, y) => new THREE.Vector2(r, y);
+    const baseP = [P(0, 0), P(0.95, 0), P(1.0, 0.05), P(0.92, 0.1), P(0.5, 0.16), P(0.12, 0.24), P(0.075, 0.5), P(0.07, 1.3), P(0.12, 1.55)];
+    const bowlCurve = new THREE.SplineCurve([P(0.12, 1.55), P(0.45, 1.75), P(0.8, 2.1), P(1.02, 2.65), P(1.1, 3.2), P(1.04, 3.8), P(0.92, 4.25), P(0.86, 4.5)]);
+    const bowlP = bowlCurve.getPoints(70);
+    const glassPts = baseP.slice(0, -1).concat(bowlP);
+
+    const glass = new THREE.Mesh(
+        new THREE.LatheGeometry(glassPts, 96),
+        new THREE.MeshPhysicalMaterial({
+            color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.12,
+            envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide, depthWrite: false
+        }));
+    glass.renderOrder = 3;
+
+    /* Wine */
+    const level = 3.05, wp = [P(0, 1.78)];
+    bowlP.forEach(p => { if (p.y > 1.78 && p.y < level) wp.push(P(p.x * 0.955, p.y)); });
+    const edge = bowlP.find(p => p.y >= level);
+    wp.push(P(edge.x * 0.955, level)); wp.push(P(0, level));
+    const wine = new THREE.Mesh(
+        new THREE.LatheGeometry(wp, 96),
+        new THREE.MeshPhysicalMaterial({
+            color: 0x5a0f22, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.93,
+            envMapIntensity: 0.9, clearcoat: 0.6, side: THREE.DoubleSide
+        }));
+    wine.renderOrder = 1;
+
+    /* Gold text band so the rotation is actually visible */
+    const tc = document.createElement('canvas'); tc.width = 2048; tc.height = 256;
+    const tctx = tc.getContext('2d');
+    const bandTex = new THREE.CanvasTexture(tc);
+    bandTex.colorSpace = THREE.SRGBColorSpace; bandTex.anisotropy = 8;
+    function drawBand() {
+        tctx.clearRect(0, 0, 2048, 256);
+        tctx.fillStyle = '#e4c58f'; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+        tctx.font = '400 74px Cinzel, serif';
+        tctx.fillText('WINE EXPERIENCE  ·  CÓRDOBA  ·', 1024, 128);
+        bandTex.needsUpdate = true;
+    }
+    drawBand();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBand);
+    const band = bowlCurve.getPoints(70).filter(p => p.y > 2.2 && p.y < 3.0);
+    const bandMesh = new THREE.Mesh(
+        new THREE.LatheGeometry(band.map(p => P(p.x * 1.006, p.y)), 96),
+        new THREE.MeshBasicMaterial({ map: bandTex, transparent: true, depthWrite: false, toneMapped: false }));
+    bandMesh.renderOrder = 4;
+
+    const spin = new THREE.Group();
+    spin.add(glass, wine, bandMesh);
+    const rig = new THREE.Group();
+    rig.add(spin); scene.add(rig);
+
+    /* Soft ground glow */
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.8, 48),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.01; rig.add(shadow);
+
+    /* Sizing */
+    let narrow = false;
+    function resize() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        narrow = w < 760;
+    }
+    addEventListener('resize', resize); resize();
+
+    /* Scroll-driven state */
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const ease  = t => t * t * (3 - 2 * t);
+    let target = 0, current = 0, visible = true;
+
+    function readScroll() {
+        const r = stage.getBoundingClientRect();
+        target = clamp(-r.top / (r.height - innerHeight), 0, 1);
+    }
+    addEventListener('scroll', readScroll, { passive: true }); readScroll();
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { rootMargin: '100px' }).observe(stage);
+
+    function frame() {
+        requestAnimationFrame(frame);
+        if (!visible) return;
+        current += (target - current) * 0.09;
+        const p = current;
+
+        spin.rotation.y = p * Math.PI * 2 * 2.5;         // 2.5 full turns over the whole scroll
+        const menuT = ease(clamp((p - 0.78) / 0.18, 0, 1));
+        const shiftX = narrow ? 0 : -3.1 * menuT;
+        const scale  = (narrow ? 0.95 : 1) * (1 - (narrow ? 0.3 : 0.18) * menuT) * (1 + 0.1 * Math.sin(p * Math.PI));
+        rig.position.x = shiftX;
+        rig.position.y = narrow ? 1.9 * menuT : 0;
+        rig.scale.setScalar(scale);
+        rig.rotation.x = 0.08 * Math.sin(p * Math.PI * 2);
+        wine.rotation.y = -p * 4;                          // liquid swirls slightly against the glass
+
+        renderer.render(scene, camera);
+
+        const active = p > 0.77;
+        menu.classList.toggle('on', active);
+        hint.style.opacity = p < 0.04 ? 1 : 0;
+        lines.forEach(l => {
+            const f = +l.dataset.from, t = +l.dataset.to;
+            l.classList.toggle('on', p >= f && p < t);
+        });
+    }
+    frame();
+})();
+</script>
 <script>
 (function () {
 
