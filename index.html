@@ -952,11 +952,13 @@ footer p {
    INTRO — scroll-scrubbed wine glass video = access menu
    Section titles rise with the scroll, one at a time.
 ══════════════════════════════════════════════════ */
-.intro { position: relative; height: 620vh; background: #b9b0a5; }
+.intro { position: relative; height: 620vh; background: #c8bfb4; }
 .intro-stage {
-    position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
+    position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
     background: radial-gradient(ellipse at 50% 42%, #d9d0c5 0%, #c8bfb4 55%, #aaa196 100%); color: var(--burgundy);
 }
+/* UI layer: follows the visible viewport (dvh) while the background above always covers the largest one (lvh) */
+.intro-fg { position: absolute; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; pointer-events: none; }
 #glass-canvas {
     position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 9 / 16; display: block;
     transform: translateX(-50%);
@@ -1027,7 +1029,7 @@ a.slide:hover h2 { color: #b3122b; }
         content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
         background: linear-gradient(to top, rgba(232,226,218,.94) 0%, rgba(232,226,218,.7) 60%, rgba(232,226,218,0) 100%);
     }
-    .intro-cta { left: 0; right: 0; width: auto; top: calc(72% - 15vh); justify-content: center; z-index: 2; font-size: .56rem; letter-spacing: .24em; text-shadow: 0 0 10px rgba(236,230,222,.95), 0 0 4px rgba(236,230,222,.95); }
+    .intro-cta { left: 0; right: 0; width: auto; top: auto; bottom: calc(1.5vh + 34px + env(safe-area-inset-bottom)); justify-content: center; z-index: 3; font-size: .56rem; letter-spacing: .24em; text-shadow: 0 0 10px rgba(236,230,222,.95), 0 0 4px rgba(236,230,222,.95); }
     .intro-cta::before { display: none; }
     .intro-slides { left: 0; right: 0; width: auto; top: 72%; z-index: 2; padding: 0 24px; text-align: center; }
     a.slide .go { margin-top: 12px; }
@@ -1040,6 +1042,7 @@ a.slide:hover h2 { color: #b3122b; }
     .intro-all a { font-size: .56rem; letter-spacing: .16em; min-height: 44px; display: flex; align-items: center; border-bottom: 0; }
 }
 .no-js-seq .intro { height: auto; }
+.no-js-seq .intro-fg { position: relative; height: auto; }
 .no-js-seq .intro-stage { position: relative; height: auto; min-height: 100vh; min-height: 100dvh; padding: 140px 8vw 60px; }
 .no-js-seq #glass-canvas, .no-js-seq .intro-cta, .no-js-seq .intro-slides, .no-js-seq .intro-hint { display: none; }
 .no-js-seq .intro-all { position: relative; right: auto; bottom: auto; width: auto; opacity: 1; pointer-events: auto; flex-direction: column; gap: 4px; }
@@ -1074,6 +1077,7 @@ a.slide:hover h2 { color: #b3122b; }
 <section class="intro" id="intro">
     <div class="intro-stage">
         <canvas id="glass-canvas" aria-hidden="true"></canvas>
+        <div class="intro-fg">
         <div class="intro-hint" id="intro-hint" aria-hidden="true"><span class="hint-label" id="hint-label">Scroll</span><svg class="hint-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         <div class="intro-cta" id="intro-cta">Select what you want to know</div>
         <div class="intro-slides" id="intro-slides">
@@ -1090,6 +1094,7 @@ a.slide:hover h2 { color: #b3122b; }
         <nav class="intro-all" id="intro-all" aria-label="Sections">
             <a href="#hero">The Experience</a><a href="#host">The Host</a><a href="#cellar">The Cellar</a><a href="#delicatessen">Delicatessen</a><a href="#reserve">Inquire</a>
         </nav>
+        </div>
     </div>
 </section>
 
@@ -1384,10 +1389,11 @@ a.slide:hover h2 { color: #b3122b; }
             const e = Math.abs(off);
             const op = 1 - ease(clamp((e - 0.25) / 0.55, 0, 1));
             el.style.opacity = op.toFixed(3);
-            el.style.transform = 'translateY(calc(-50% + ' + (-off * DIST).toFixed(2) + 'vh))';
+            const shift = (narrow && i === 0) ? 8 : 0;                    // opening title a bit lower on phones
+            el.style.transform = 'translateY(calc(-50% + ' + (shift - off * DIST).toFixed(2) + 'vh))';
             el.style.pointerEvents = op > 0.6 && el.tagName === 'A' ? 'auto' : 'none';
         });
-        cta.style.opacity = ease(clamp((p - 0.08) / 0.05, 0, 1));          // "Select what you want to know" once titles start
+        cta.style.opacity = (ease(clamp((p - 0.08) / 0.05, 0, 1)) * (narrow ? 1 - ease(clamp((p - 0.88) / 0.04, 0, 1)) : 1)).toFixed(3);          // "Select what you want to know" once titles start
         const allT = ease(clamp((p - 0.9) / 0.07, 0, 1));
         allNav.style.opacity = allT; allNav.style.pointerEvents = allT > 0.5 ? 'auto' : 'none';
         hintLabel.style.opacity = p < 0.03 ? 1 : 0;
