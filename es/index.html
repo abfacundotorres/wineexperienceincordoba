@@ -1097,10 +1097,12 @@ footer p {
     position: absolute; left: 0; top: 0; width: 100%; display: block;
     opacity: 0; transform: translateY(-50%); pointer-events: none; will-change: transform, opacity;
     color: var(--burgundy);
+    /* white halo so titles separate from the image behind */
+    text-shadow: 0 0 6px rgba(255,255,255,.95), 0 0 16px rgba(255,255,255,.85), 0 0 34px rgba(255,255,255,.7);
 }
 .slide .eyebrow, .slide small {
     display: block; font-family: var(--sans); font-size: .68rem; letter-spacing: .38em; text-transform: uppercase;
-    color: var(--ink-muted); margin-bottom: 14px;
+    color: var(--ink); font-weight: 400; margin-bottom: 14px;
 }
 .slide h1, .slide .st {
     font-family: var(--display); font-weight: 400; letter-spacing: 3px; line-height: 1.15;
@@ -1109,8 +1111,8 @@ footer p {
 .slide .st { display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .slide em {
-    display: block; margin-top: 14px; font-family: var(--serif); font-style: italic; font-weight: 300;
-    font-size: clamp(1rem, 1.3vw, 1.25rem); color: var(--ink-muted);
+    display: block; margin-top: 14px; font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: clamp(1rem, 1.3vw, 1.25rem); color: var(--ink);
 }
 a.slide .go {
     display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding-bottom: 4px;
