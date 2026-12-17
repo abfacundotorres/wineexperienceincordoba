@@ -1029,7 +1029,7 @@ a.slide:hover h2 { color: #b3122b; }
         content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
         background: linear-gradient(to top, rgba(232,226,218,.94) 0%, rgba(232,226,218,.7) 60%, rgba(232,226,218,0) 100%);
     }
-    .intro-cta { left: 0; right: 0; width: auto; top: auto; bottom: calc(3.5vh + env(safe-area-inset-bottom)); justify-content: center; z-index: 3; font-size: .56rem; letter-spacing: .24em; text-shadow: 0 0 10px rgba(236,230,222,.95), 0 0 4px rgba(236,230,222,.95); }
+    .intro-cta { left: 0; right: 0; width: auto; top: auto; bottom: calc(1.5vh + 34px + env(safe-area-inset-bottom)); justify-content: center; z-index: 3; font-size: .56rem; letter-spacing: .24em; text-shadow: 0 0 10px rgba(236,230,222,.95), 0 0 4px rgba(236,230,222,.95); }
     .intro-cta::before { display: none; }
     .intro-slides { left: 0; right: 0; width: auto; top: 72%; z-index: 2; padding: 0 24px; text-align: center; }
     a.slide .go { margin-top: 12px; }
@@ -1037,7 +1037,7 @@ a.slide:hover h2 { color: #b3122b; }
     .slide h2 { font-size: clamp(1.6rem, 8vw, 2.3rem); }
     .slide small, .slide .eyebrow { margin-bottom: 10px; font-size: .62rem; letter-spacing: .3em; }
     .slide em { margin-top: 10px; font-size: 1.05rem; }
-    .intro-hint { bottom: auto; top: 90px; }
+    .intro-hint { bottom: calc(1.5vh + env(safe-area-inset-bottom)); }
     .intro-all { left: 20px; right: 20px; width: auto; bottom: calc(2.5vh + env(safe-area-inset-bottom)); justify-content: center; gap: 0 14px; z-index: 3; }
     .intro-all a { font-size: .56rem; letter-spacing: .16em; min-height: 44px; display: flex; align-items: center; border-bottom: 0; }
 }
