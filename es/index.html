@@ -282,8 +282,11 @@ nav a:hover { color: var(--white); }
 nav a:hover::after { width: 100%; }
 #hdr.on nav a { color: var(--ink-muted); }
 #hdr.on nav a:hover { color: var(--burgundy); }
-.lang-switch { border: 1px solid currentColor; padding: 4px 9px 3px !important; margin-left: 6px; letter-spacing: 2px !important; }
-.lang-switch::after { display: none; }
+.hdr-right { display: flex; align-items: center; gap: clamp(16px, 3vw, 44px); }
+.lang-sel { display: flex; align-items: center; gap: 2px; font-family: var(--sans); font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; border: 1px solid rgba(74,16,32,0.35); border-radius: 2px; padding: 2px; }
+.lang-sel a { color: var(--ink-muted); padding: 6px 9px 5px; min-width: 34px; text-align: center; line-height: 1; transition: color .3s, background .3s; }
+.lang-sel a:hover { color: var(--burgundy); }
+.lang-sel a[aria-current="true"] { background: var(--burgundy); color: var(--cream, #faf7f2); cursor: default; }
 
 /* Mobile hamburger */
 .nav-toggle {
@@ -999,6 +1002,8 @@ footer p {
     .brand       { font-size: 0.5rem; letter-spacing: 2px; }
     nav          { display: none; }
     .nav-toggle  { display: flex; }
+    .hdr-right   { gap: 10px; }
+    .lang-sel a  { padding: 6px 8px 5px; min-width: 30px; }
     .nav-drawer  { display: flex; top: 62px; }
 
     /* Hero */
@@ -1159,16 +1164,18 @@ a.slide:hover .st { color: #b3122b; }
 <!-- ════════ HEADER ════════ -->
 <header id="hdr">
     <div class="brand">Wine Experience in Córdoba</div>
+    <div class="hdr-right">
     <nav id="main-nav">
         <a href="#host">El anfitrión</a>
         <a href="#cellar">La bodega</a>
         <a href="#delicatessen">Delicatessen</a>
         <a href="#reserve">Consultar</a>
-        <a href="/" class="lang-switch" hreflang="en" lang="en" aria-label="View in English">EN</a>
     </nav>
+    <div class="lang-sel" role="group" aria-label="Idioma"><a href="/" hreflang="en" lang="en" aria-label="View in English">EN</a><a href="/es/" hreflang="es" lang="es" aria-current="true">ES</a></div>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menú">
         <span></span><span></span><span></span>
     </button>
+    </div>
 </header>
 
 <!-- Mobile drawer -->
@@ -1177,7 +1184,6 @@ a.slide:hover .st { color: #b3122b; }
     <a href="#cellar"       onclick="closeNav()">La bodega</a>
     <a href="#delicatessen" onclick="closeNav()">Delicatessen</a>
     <a href="#reserve"      onclick="closeNav()">Consultar</a>
-    <a href="/" hreflang="en" lang="en">English</a>
 </div>
 
 <!-- ════════ INTRO (rotating glass + menu) ════════ -->
