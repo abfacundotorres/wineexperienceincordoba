@@ -996,12 +996,22 @@ footer p {
 #hdr:not(.on) nav a { color: var(--ink-muted); }
 #hdr:not(.on) .nav-toggle span { background: var(--burgundy); }
 @media (max-width: 760px) {
+    .intro { height: 420vh; }
+    .intro-menu a { min-height: 48px; align-items: center; font-size: clamp(1.25rem, 6vw, 1.7rem); }
+    .intro-menu { padding-bottom: env(safe-area-inset-bottom); }
+    .intro-copy { bottom: calc(7vh + env(safe-area-inset-bottom)); }
+    .intro-hint { bottom: auto; top: 92px; }
+    .intro-stage::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; pointer-events: none;
+        background: linear-gradient(to top, rgba(232,226,218,.92) 0%, rgba(232,226,218,.55) 55%, rgba(232,226,218,0) 100%);
+    }
+    .intro-copy, .intro-menu { z-index: 2; }
     #glass-canvas { left: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; -webkit-mask-image: none; mask-image: none; }
-    .intro-copy { left: 0; right: 0; width: auto; top: auto; bottom: 7vh; text-align: center; padding: 0 24px; }
+    .intro-copy { left: 0; right: 0; width: auto; top: auto; text-align: center; padding: 0 24px; }
     .intro-line { top: auto; bottom: 0; transform: translateY(18px); }
     .intro-line.on { transform: none; }
     .intro-line h2 { color: var(--burgundy-dk); text-shadow: 0 0 18px rgba(240,234,226,.8); }
-    .intro-menu { right: 0; left: 0; top: auto; bottom: 7vh; padding: 0 28px; transform: translateY(30px); }
+    .intro-menu { right: 0; left: 0; top: auto; bottom: 7vh; padding-left: 28px; padding-right: 28px; transform: translateY(30px); }
     .intro-menu.on { transform: none; }
 }
 .no-js-seq .intro { height: auto; }
@@ -1259,7 +1269,11 @@ footer p {
 <script>
 /* Scroll-scrubbed image sequence (wine glass splash) */
 (function () {
-    const FRAMES = 144, PATH = n => 'frames/f' + String(n).padStart(3, '0') + '.webp';
+    /* Phones get a lighter set (72 frames @ 432px) to keep decoded-image memory low; desktop gets 144 @ 576px */
+    const conn  = navigator.connection || {};
+    const LIGHT = innerWidth < 760 || conn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+    const FRAMES = LIGHT ? 72 : 144;
+    const PATH = n => 'frames/' + (LIGHT ? 'm/' : '') + 'f' + String(n).padStart(3, '0') + '.webp';
     const stage  = document.querySelector('.intro');
     const canvas = document.getElementById('glass-canvas');
     const menu   = document.getElementById('intro-menu');
@@ -1277,12 +1291,13 @@ footer p {
         cx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
     }
     function resize() {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        canvas.width  = Math.round(canvas.clientWidth  * dpr);
-        canvas.height = Math.round(canvas.clientHeight * dpr);
-        narrow = innerWidth < 760; lastDrawn = -1;
+        narrow = innerWidth < 760;
+        const dpr = narrow ? 1.5 : Math.min(devicePixelRatio || 1, 2);
+        const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+        if (w === canvas.width && h === canvas.height) return;     // ignore mobile address-bar jitter
+        canvas.width = w; canvas.height = h; lastDrawn = -1;
     }
-    addEventListener('resize', resize); resize();
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); }); resize();
 
     function draw(i) {
         let img = imgs[i];
@@ -1298,11 +1313,17 @@ footer p {
     }
 
     /* Load first frame immediately, the rest in the background */
-    for (let n = 1; n <= FRAMES; n++) {
-        const im = new Image(); im.decoding = 'async'; im.src = PATH(n);
-        if (n === 1) im.onload = () => draw(0);
-        imgs[n - 1] = im;
-    }
+    /* Coarse-to-fine order (0, every 8th, 4th, 2nd, rest) so scrubbing works before everything has loaded */
+    const order = [], seen = new Set();
+    [FRAMES, 8, 4, 2, 1].forEach(step => {
+        for (let i = 0; i < FRAMES; i += (step === FRAMES ? FRAMES : step)) if (!seen.has(i)) { seen.add(i); order.push(i); }
+    });
+    order.forEach(i => {
+        const im = new Image(); im.decoding = 'async'; im.src = PATH(i + 1);
+        if (i === 0) im.onload = () => draw(0);
+        else im.onload = () => { if (Math.abs(i - lastDrawn) < 4) lastDrawn = -1; };   // refresh if a nearby frame just arrived
+        imgs[i] = im;
+    });
 
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const ease  = t => t * t * (3 - 2 * t);
@@ -1317,7 +1338,9 @@ footer p {
     function frame() {
         requestAnimationFrame(frame);
         if (!visible) return;
-        current += (target - current) * 0.12;
+        const settled = Math.abs(target - current) < 0.0004;
+        if (settled && current === target && lastDrawn !== -1) return;   // nothing to do while idle
+        current = settled ? target : current + (target - current) * 0.14;
         const p = current;
 
         // the video plays across 0 → 0.8 of the scroll, then holds on the last frame while the menu appears
